@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Campus Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .number {
+            font-size: 35px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<h1>
+    Digital Campus Dashboard
+</h1>
+
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Students</h3>
+        <div class="number" id="students">
+            0
+        </div>
+    </div>
+
+
+    <div class="card">
+        <h3>Visitors</h3>
+        <div class="number" id="visitors">
+            0
+        </div>
+    </div>
+
+
+    <div class="card">
+        <h3>Inside Campus</h3>
+        <div class="number" id="inside">
+            0
+        </div>
+    </div>
+
+</div>
+
+
+
+<h2>People Inside Campus</h2>
+
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Entry Time</th>
+<th>Gate</th>
+</tr>
+</thead>
+
+
+<tbody id="people">
+
+</tbody>
+
+
+</table>
+
+
+
+<h2>Evacuation List</h2>
+
+
+<table>
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Admission Number</th>
+<th>Department</th>
+<th>Course</th>
+</tr>
+
+</thead>
+
+
+<tbody id="evacuation">
+
+</tbody>
+
+
+</table>
+
+
+
+<script>
+
+fetch("/api/dashboard/summary/")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("students").innerHTML =
+        data.total_students;
+
+    document.getElementById("visitors").innerHTML =
+        data.total_visitors;
+
+    document.getElementById("inside").innerHTML =
+        data.currently_inside;
+
+});
+
+
+
+fetch("/api/dashboard/campus-status/")
+.then(response => response.json())
+.then(data => {
+
+
+    let table = "";
+
+
+    data.people_inside.forEach(person => {
+
+        table += `
+        <tr>
+            <td>${person.name}</td>
+            <td>${person.type}</td>
+            <td>${person.entry_time}</td>
+            <td>${person.gate || ""}</td>
+        </tr>
+        `;
+
+    });
+
+
+    document.getElementById("people").innerHTML = table;
+
+
+});
+
+
+
+fetch("/api/dashboard/evacuation-list/")
+.then(response => response.json())
+.then(data => {
+
+
+    let table = "";
+
+
+    data.students.forEach(student => {
+
+        table += `
+        <tr>
+            <td>${student.name}</td>
+            <td>${student.admission_number}</td>
+            <td>${student.department}</td>
+            <td>${student.course}</td>
+        </tr>
+        `;
+
+    });
+
+
+    document.getElementById("evacuation").innerHTML = table;
+
+
+});
+
+
+</script>
+
+
+</body>
+</html>
